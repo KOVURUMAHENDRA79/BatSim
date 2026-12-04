@@ -1,0 +1,35 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+/.agents/
+/.codex/
+/.aws/
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+
+# Logs, temporary QA files and generated artifacts
+*.log
+*.tmp
+*.bak
+/.qa*-*
+/.tmp/
+/graphify-out/
+/playwright-report/
+/test-results/
+/coverage/
+/node_modules/
+/_site/
+.jekyll-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/

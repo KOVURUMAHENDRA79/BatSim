@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="description" content="Explore the Bat Algorithm with live 2D and 3D simulations, mathematical walkthroughs, and reproducible optimization experiments.">
+  <title>BatSim | Bat Algorithm Simulator and Experiment Lab</title>
+  <link rel="icon" type="image/svg+xml" href="assets/bat-mark.svg">
+  <link rel="stylesheet" href="css/style.css?v=10">
+  <script type="importmap">
+    { "imports": {
+      "./js/presentation.js": "./js/presentation.js?v=10",
+      "./js/experiment-lab.js": "./js/experiment-lab.js?v=10",
+      "./js/charts.js": "./js/charts.js?v=10",
+      "./js/analytics-view.js": "./js/analytics-view.js?v=11",
+      "./js/experiments.js": "./js/experiments.js?v=11",
+      "./js/parameter-controls.js": "./js/parameter-controls.js?v=11",
+      "./js/fullscreen.js": "./js/fullscreen.js?v=9",
+      "./js/canvas-state.js": "./js/canvas-state.js?v=6",
+      "./js/landscape-controls.js": "./js/landscape-controls.js?v=11",
+      "./js/optimization-functions.js": "./js/optimization-functions.js?v=6",
+      "./js/bat-algorithm.js": "./js/bat-algorithm.js?v=8",
+      "./js/simulation.js": "./js/simulation.js?v=8",
+      "./js/simulation-view.js": "./js/simulation-view.js?v=8",
+      "./js/canvas-renderer.js": "./js/canvas-renderer.js?v=6",
+      "./js/echolocation-lab.js": "./js/echolocation-lab.js?v=6"
+    } }
+  </script>
+  <script type="module" src="js/main.js?v=10"></script>
+</head>
+<body id="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav-shell">
+      <a class="brand" href="#home" aria-label="BatSim home"><img src="assets/bat-mark.svg" width="36" height="36" alt=""><span>Bat<span>Sim</span></span></a>
+      <button type="button" class="icon-button menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-navigation"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#menu"></use></svg><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#x"></use></svg></button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <a href="#home" aria-current="location">Overview</a>
+        <a href="#simulator">Simulator</a>
+        <a href="#analytics">Analytics</a>
+        <a href="#how-it-works">Learning Center</a>
+        <a href="#playground">Mathematical Playground</a>
+        <a href="#experiments">Experiment Lab</a>
+        <a href="#about">About and References</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-layout">
+        <div class="hero-content">
+          <p class="eyebrow hero-label"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#audio-lines"></use></svg> Nature Inspired Computing</p>
+          <h1 id="hero-title">Bat Algorithm Simulator</h1>
+          <p class="hero-description">Watch a population explore Sphere, Rastrigin, and Rosenbrock. Inspect the math, explore 2D and 3D landscapes, and compare reproducible experiments.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#simulator"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#play"></use></svg> Launch Simulator</a>
+            <a class="button button-secondary" href="#how-it-works"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#book-open"></use></svg> Explore Algorithm</a>
+          </div>
+        </div>
+        <figure class="hero-figure">
+          <div class="figure-ornament" aria-hidden="true">
+            <div class="hero-grid"></div>
+            <div class="orbit-system">
+              <i class="orbit orbit-outer"></i><i class="orbit orbit-middle"></i><i class="orbit orbit-inner"></i>
+              <i class="orbit-pulse"></i>
+            </div>
+            <img class="hero-bat" src="assets/echolocation-bat.webp" width="1280" height="853" alt="" fetchpriority="high">
+            <i class="signal-point signal-one"></i><i class="signal-point signal-two"></i><i class="signal-point signal-three"></i>
+            <i class="plot-corner corner-tl"></i><i class="plot-corner corner-tr"></i><i class="plot-corner corner-bl"></i><i class="plot-corner corner-br"></i>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section id="simulator" class="section dashboard-section" aria-labelledby="simulator-title">
+      <div class="container">
+        <div class="section-heading dashboard-heading">
+          <div>
+            <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#radar"></use></svg> Simulation workspace</p>
+            <h2 id="simulator-title">Optimization Simulator</h2>
+            <p>Choose an objective, run the search, and watch the best solution improve.</p>
+          </div>
+          <button id="presentation-enter" class="button button-secondary" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#maximize"></use></svg> Presentation mode</button>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="presentation-bar">
+            <h2>BatSim classroom presentation</h2>
+            <button class="plot-tool" id="presentation-fullscreen" type="button">Fullscreen</button>
+            <button class="plot-tool" id="presentation-exit" type="button" hidden>Exit presentation mode</button>
+            <p id="presentation-feedback" class="sr-only" role="status"></p>
+          </div>
+          <details class="panel parameters-panel" id="parameters-panel" open>
+            <summary class="panel-heading" id="parameters-title"><span><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#sliders-horizontal"></use></svg> Algorithm Parameters</span><svg class="icon disclosure-chevron" aria-hidden="true"><use href="assets/lucide.svg#chevron-down"></use></svg></summary>
+            <form id="parameters" autocomplete="off">
+              <div class="lab-modes config-modes" role="group" aria-label="Configuration mode"><button type="button" id="basic-mode" aria-pressed="true">Basic Mode</button><button type="button" id="advanced-mode" aria-pressed="false">Advanced Mode</button></div>
+              <label class="field">Experiment preset<select name="preset"></select></label>
+              <p id="preset-description" class="config-hint"></p>
+              <details class="config-section" open><summary>Basic configuration</summary><div class="config-fields">
+                <label class="field">Optimization function<select id="objective" name="objective"><option value="sphere">Sphere</option><option value="rastrigin">Rastrigin</option><option value="rosenbrock">Rosenbrock</option></select></label>
+                <div data-fields="populationSize maxIterations"></div>
+                <label class="field">Animation speed<select id="speed" name="speed"><option value="0.5">0.5× speed</option><option value="1" selected>1× speed</option><option value="2">2× speed</option><option value="4">4× speed</option></select></label>
+                <details class="parameter-help"><summary>About function and speed</summary><p>The selected objective scores f(x, y). Sphere has one minimum, Rastrigin has many local minima and Rosenbrock has a narrow curved valley. Speed scales the scheduling rate of 12 iterations per second. Higher or lower speed changes playback time.</p></details>
+              </div></details>
+              <details class="config-section" data-advanced hidden><summary>Frequency parameters</summary><div class="config-fields" data-fields="minFrequency maxFrequency"></div></details>
+              <details class="config-section" data-advanced hidden><summary>Echolocation parameters</summary><div class="config-fields" data-fields="initialLoudness initialPulseRate alpha gamma"></div></details>
+              <details class="config-section" data-advanced hidden><summary>Advanced experiment configuration</summary><div class="config-fields">
+                <label class="config-check"><input type="checkbox" name="fixedSeed"> Fixed seed</label><label class="field">Random seed<input type="text" name="seed" value="42" inputmode="numeric"></label>
+                <button type="button" id="generate-seed" class="plot-tool">Generate new seed</button><p class="config-hint">Use a decimal integer from 0 to 4294967295. A fixed seed replays the random sequence. With fixed seed off, each new run generates its own seed.</p>
+                <label class="config-check"><input type="checkbox" name="customBounds"> Custom search boundaries</label><div class="bounds-fields"><label class="field">Minimum X<input type="number" name="bound0" value="" step="any"></label><label class="field">Maximum X<input type="number" name="bound1" value="" step="any"></label><label class="field">Minimum Y<input type="number" name="bound2" value="" step="any"></label><label class="field">Maximum Y<input type="number" name="bound3" value="" step="any"></label></div>
+                <button type="button" class="plot-tool" id="restore-bounds">Restore benchmark bounds</button><p class="config-hint">Each interval limits initialization, flight and local walks. Widening an interval covers more search space. Narrowing it may exclude the optimum.</p>
+                <label class="config-check"><input type="checkbox" name="useTarget"> Stop at target fitness</label><label class="field">Target fitness<input type="number" name="target" value="0" step="any"></label><p class="config-hint">Stop at best fitness ≤ target, including initialization. A lower target is more demanding.</p>
+                <label class="config-check"><input type="checkbox" name="useStagnation"> Stop on stagnation</label><label class="field">Consecutive iterations<input type="number" name="patience" value="20" min="1" step="1"></label><label class="field">Minimum absolute improvement<input type="number" name="threshold" value="0" min="0" step="any"></label>
+                <p class="config-hint">A strict decrease of at least the threshold from the last meaningful best resets the count. Smaller improvements accumulate against that reference. A larger window allows more iterations. Priority is target, stagnation, then iteration limit.</p>
+              </div></details>
+              <details class="config-section"><summary>Manage configurations</summary><div class="config-fields">
+                <label class="field">Configuration name<input type="text" name="recordName" value="" maxlength=60></label>
+                <label class="field">Saved configurations<select name="saved"></select></label>
+                <div class="config-actions"><button class="plot-tool" data-action="Save" type="button">Save configuration</button><button class="plot-tool" data-action="Load" type="button">Load configuration</button><button class="plot-tool" data-action="Rename" type="button">Rename</button><button class="plot-tool" data-action="Delete" type="button">Delete</button><button class="plot-tool" data-action="Export" type="button">Export configuration</button><button class="plot-tool" data-action="Import" type="button">Import configuration</button></div>
+                <input type="file" id="config-file" accept=".json,application/json" hidden>
+              </div></details>
+              <button class="button button-muted restore-button" id="algorithm-defaults" type="button">Restore algorithm defaults</button>
+              <p id="settings-feedback" class="config-hint" role="status"></p>
+            </form>
+          </details>
+
+          <section class="panel simulation-panel" id="simulation-panel" aria-labelledby="live-title">
+            <header class="panel-heading live-heading">
+              <h3 id="live-title"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#crosshair"></use></svg> Live Simulation</h3>
+              <div class="heading-actions">
+                <span class="status-badge" id="simulation-status" role="status" aria-atomic="true">Not started</span>
+              </div>
+            </header>
+            <div class="simulation-body">
+              <div class="simulation-controls" aria-label="Simulation controls">
+                <button type="button" class="button button-control control-start" id="start-run" disabled><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#play"></use></svg> Start</button>
+                <button type="button" class="button button-control" id="pause-run" disabled><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#pause"></use></svg> Pause</button>
+                <button type="button" class="button button-control" id="resume-run" disabled><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#play"></use></svg> Resume</button>
+                <button type="button" class="button button-control" id="step-run" disabled><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#skip-forward"></use></svg> Step Forward</button>
+                <button type="button" class="button button-control" id="reset-run" disabled><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#rotate-ccw"></use></svg> Reset simulation</button>
+              </div>
+              <p class="simulation-note"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#info"></use></svg> <span id="run-guidance">Step Forward initializes the population and advances one iteration.</span></p>
+              <p id="run-feedback" class="form-error" role="alert" hidden></p>
+              <div class="landscape-tabs lab-modes" role="group" aria-label="Landscape view">
+                <button id="view-2d" type="button" aria-pressed="true">2D Simulation</button>
+                <button id="view-3d" type="button" aria-pressed="false">3D Fitness Landscape</button>
+              </div>
+              <div class="plot-toolbar" id="plot-toolbar" role="group" aria-label="Visualization controls">
+                <div class="plot-tool-group">
+                  <button type="button" class="plot-tool tool-toggle" data-plot-option="trails" aria-label="Show trails" aria-pressed="true" title="Show trails"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#route"></use></svg><span>Trails</span></button>
+                  <button type="button" class="plot-tool tool-toggle" data-plot-option="grid" aria-label="Show coordinate grid" aria-pressed="true" title="Show coordinate grid"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#grid-2x2"></use></svg><span>Grid</span></button>
+                  <button type="button" class="plot-tool tool-toggle" data-plot-option="labels" aria-label="Show bat labels" aria-pressed="false" title="Show bat labels"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#list-checks"></use></svg><span>Labels</span></button>
+                  <button type="button" class="plot-tool tool-toggle" data-plot-option="optimum" aria-label="Show global optimum" aria-pressed="true" title="Show global optimum"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#target"></use></svg><span>Optimum</span></button>
+                  <button type="button" class="plot-tool tool-toggle" data-plot-option="points" aria-label="Point markers" aria-pressed="false" title="Point markers"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#scan"></use></svg><span>Points</span></button>
+                </div>
+                <div class="plot-tool-group camera-tools" role="group" aria-label="Camera controls">
+                  <button type="button" class="plot-tool" id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#zoom-out"></use></svg></button>
+                  <span id="zoom-level" class="zoom-level" aria-label="Zoom level">100%</span>
+                  <button type="button" class="plot-tool" id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#zoom-in"></use></svg></button>
+                  <button type="button" class="plot-tool" id="reset-camera" aria-label="Reset camera view" title="Reset camera view"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#crosshair"></use></svg></button>
+                  <button type="button" class="plot-tool fullscreen-button" id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#maximize"></use></svg><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#minimize"></use></svg></button>
+                </div>
+              </div>
+              <details class="echo-settings">
+                <summary title="Configure waves and laboratory waveforms"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#radio"></use></svg> Echolocation settings <span id="echo-summary">Sampled waves</span></summary>
+                <form id="echo-options" class="echo-options" aria-label="Echolocation visualization settings">
+                  <label title="Display conceptual emissions on the search plot"><input name="waves" type="checkbox" checked> Show echolocation waves</label>
+                  <label>Wave sources <select name="mode"><option value="selected">Selected bat</option><option value="sampled" selected>Sampled population</option><option value="all">All bats (capped)</option></select></label>
+                  <label>Wave intensity <input name="intensity" type="range" min="0" max="100" value="75"></label>
+                  <fieldset><legend>Laboratory waveforms</legend>
+                    <label><input type="checkbox" name="frequency" checked> Show frequency visualization</label>
+                    <label><input type="checkbox" name="loudness" checked> Show loudness visualization</label>
+                    <label><input type="checkbox" name="pulse" checked> Show pulse visualization</label>
+                  </fieldset>
+                  <button type="reset" class="plot-tool">Reset visualization settings</button>
+                  <p>Cyan and blue rings mark emissions at accepted positions. Violet rings identify the selected bat. Higher frequency tightens the ring spacing, and greater loudness strengthens the stroke. Only the wave display is sampled. Reduced motion suppresses expanding rings.</p>
+                </form>
+              </details>
+              <details class="echo-settings landscape-settings">
+                <summary>Landscape settings</summary>
+                <form id="landscape-settings" class="echo-options">
+                  <label>Display <select name="mode"><option value="grid">Grid only</option><option value="heatmap">Heatmap</option><option value="contours">Contours</option><option value="both">Heatmap and contours</option></select></label>
+                  <label>Heatmap opacity <input name="opacity" type="range" min="0" max="1" value=".72" step=".01"></label>
+                  <label>Palette <select name="palette"><option>Viridis</option><option>Cividis</option><option>Inferno</option></select></label>
+                  <label>Fitness scale <select name="scale"><option value="linear">Linear</option><option value="log" selected>Logarithmic style</option></select></label>
+                  <label>Contour levels <input name="density" type="range" min="3" max="18" value="9"><output id="contour-levels">9</output></label>
+                  <label><input name="labels" type="checkbox" checked> Contour labels</label>
+                  <label><input name="inspect" type="checkbox"> Inspect sampled fitness</label>
+                  <label>Surface resolution <select name="resolution"><option value="25">25 × 25</option><option value="41" selected>41 × 41</option><option value="65">65 × 65</option></select></label>
+                  <label><input name="wireframe" type="checkbox"> Surface wireframe</label>
+                  <button type="reset" class="plot-tool">Reset landscape settings</button>
+                  <p>Logarithmic style uses signed log(1 + |f|) for colors and contour spacing. Legends and 3D height use objective values.</p>
+                </form>
+              </details>
+              <section id="surface-view" aria-labelledby="surface-title" hidden>
+                <div class="surface-heading"><h4 id="surface-title">3D Fitness Landscape</h4><div class="plot-tool-group">
+                  <button id="surface-in" class="plot-tool" type="button">Zoom in</button>
+                  <button id="surface-out" class="plot-tool" type="button">Zoom out</button>
+                  <button id="surface-reset" class="plot-tool" type="button">Reset camera</button>
+                </div></div>
+                <p id="surface-message" role="status" hidden></p>
+                <canvas id="fitness-surface" hidden tabindex="0" role="img" aria-label="3D objective surface with X, Y and fitness axes" aria-describedby="surface-help"></canvas>
+                <p id="surface-help">Drag or use arrow keys to rotate. Scroll, use +/−, or use the zoom buttons. Press 0 to reset.</p>
+                <p id="surface-population"></p>
+                <ul class="plot-legend"><li><span class="legend-dot bat-dot"></span> Accepted bat</li><li><span class="legend-dot selected-dot"></span> Selected bat</li><li><span class="legend-dot best-dot"></span> Best found</li><li id="surface-optimum"><span class="legend-target"></span> Known optimum</li></ul>
+              </section>
+              <div class="plot-frame">
+                <canvas id="search-space" width="600" height="440" role="img" tabindex="0" aria-label="Interactive X and Y search plot" aria-describedby="plot-help">Interactive X and Y search plot. Use the bat inspector for exact values.</canvas>
+                <div class="plot-overlay" aria-label="Run summary">
+                  <div class="plot-objective"><strong id="plot-objective">Sphere</strong><span id="plot-status" data-state="idle">Not started</span></div>
+                  <dl class="plot-metrics">
+                    <div><dt>Iteration</dt><dd id="plot-iteration">—</dd></div>
+                    <div><dt>Bats</dt><dd id="plot-population">—</dd></div>
+                    <div><dt>Best fitness</dt><dd id="plot-best-fitness">—</dd></div>
+                  </dl>
+                </div>
+                <div class="plot-empty" id="plot-empty">
+                  <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#crosshair"></use></svg></span>
+                  <strong>Awaiting simulation</strong>
+                  <p>Start a run or step once to plot the accepted population.</p>
+                </div>
+              </div>
+              <p id="fitness-reading" class="landscape-reading" hidden></p>
+              <div id="landscape-legend" class="landscape-legend" hidden>
+                <strong>Objective fitness <span>· Lower is better</span></strong>
+                <div id="fitness-ramp"></div>
+                <div id="fitness-levels"></div>
+              </div>
+              <p id="outside-optimum" class="config-hint" hidden>The known unconstrained optimum lies outside this search space.</p><div class="plot-caption">
+                <ul class="plot-legend" aria-label="Visualization legend">
+                  <li><span class="legend-dot bat-dot"></span> Bat position</li>
+                  <li><span class="legend-dot best-dot"></span> Global best</li>
+                  <li id="optimum-legend"><span class="legend-target"></span> Known optimum</li>
+                  <li><span class="legend-line"></span> Search bounds</li>
+                </ul>
+                <span id="plot-completion" class="plot-completion" hidden><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#list-checks"></use></svg> Run complete</span>
+              </div>
+              <p id="plot-help" class="sr-only">Drag or use arrow keys to pan. Scroll, pinch, or use plus and minus to zoom. Press zero to reset the view. Choose a bat in the inspector for the accepted state. Press Escape to clear selection.</p>
+
+              <section class="bat-inspector" aria-labelledby="inspector-heading">
+                <div class="inspector-heading">
+                  <div>
+                    <h4 id="inspector-heading"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#scan"></use></svg> Bat inspector</h4>
+                    <p id="inspector-target">Hover over a bat or select one.</p>
+                  </div>
+                  <div class="inspector-controls">
+                    <div class="select-wrap">
+                      <select id="inspect-bat" aria-label="Select bat to inspect" disabled><option value="">Select bat</option></select><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#chevron-down"></use></svg>
+                    </div>
+                    <button type="button" class="plot-tool" id="clear-inspection" aria-label="Clear bat selection" title="Clear bat selection" disabled><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#x"></use></svg></button>
+                  </div>
+                </div>
+                <dl class="inspector-values">
+                  <div><dt>X position</dt><dd data-bat-value="x">—</dd></div>
+                  <div><dt>Y position</dt><dd data-bat-value="y">—</dd></div>
+                  <div><dt>X velocity</dt><dd data-bat-value="vx">—</dd></div>
+                  <div><dt>Y velocity</dt><dd data-bat-value="vy">—</dd></div>
+                  <div><dt>Frequency</dt><dd data-bat-value="frequency">—</dd></div>
+                  <div><dt>Loudness</dt><dd data-bat-value="loudness">—</dd></div>
+                  <div><dt>Pulse rate</dt><dd data-bat-value="pulseRate">—</dd></div>
+                  <div><dt>Fitness</dt><dd data-bat-value="fitness">—</dd></div>
+                  <div><dt>Distance to unconstrained optimum</dt><dd data-bat-value="distance">—</dd></div>
+                </dl>
+                <details id="calculation-inspector" class="math-disclosure">
+                  <summary>Show Calculations</summary>
+                  <p id="trace-status">Select a bat, open this panel, then advance one iteration.</p>
+                  <dl id="trace-values" class="math-values"></dl>
+                </details>
+                <div class="inspector-footer">
+                  <p>Values reflect the latest accepted state.</p>
+                  <label for="trail-length">Trail history
+                    <select id="trail-length">
+                      <option value="6">6 positions</option>
+                      <option value="12" selected>12 positions</option>
+                      <option value="24">24 positions</option>
+                    </select>
+                  </label>
+                </div>
+              </section>
+              <p id="fullscreen-feedback" class="sr-only" role="status"></p>
+            </div>
+          </section>
+
+          <section class="panel statistics-panel" aria-labelledby="statistics-title">
+            <header class="panel-heading"><h3 id="statistics-title"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#activity"></use></svg> Live Statistics</h3></header>
+            <div class="statistics-body">
+              <dl class="metric-list">
+                <div><dt>Current iteration</dt><dd id="iteration">—</dd></div>
+                <div><dt>Best fitness</dt><dd id="bestFitness">—</dd></div>
+                <div><dt>Best X position</dt><dd id="bestX">—</dd></div>
+                <div><dt>Best Y position</dt><dd id="bestY">—</dd></div>
+                <div><dt>Average fitness</dt><dd id="averageFitness">—</dd></div>
+                <div><dt>Active bats</dt><dd id="activeBats">—</dd></div>
+                <div><dt>Avg. loudness</dt><dd id="averageLoudness">—</dd></div>
+                <div><dt>Avg. pulse rate</dt><dd id="averagePulseRate">—</dd></div>
+                <div><dt title="Time spent computing the search, excluding pauses and animation delays">Execution time</dt><dd id="executionTime">—</dd></div>
+              </dl>
+              <details class="run-config" open><summary>Run configuration</summary><pre id="run-summary">Start or step to capture a configuration.</pre><div class="config-actions"><button type="button" class="plot-tool" id="copy-seed" disabled>Copy seed</button><button type="button" class="plot-tool" id="copy-config" disabled>Copy configuration</button></div><span role="status" id="copy-feedback"></span></details>
+              <div class="progress-container">
+                <div class="progress-label"><label for="algorithm-progress">Algorithm progress</label><span id="progress-value">—</span></div>
+                <progress id="algorithm-progress" value="0" max="100" aria-valuetext="Not started"></progress>
+              </div>
+            </div>
+          </section>
+
+          <section id="analytics" class="panel convergence-panel" aria-labelledby="convergence-title">
+            <header class="panel-heading"><h3 id="convergence-title"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#chart-no-axes-combined"></use></svg> Convergence Graph</h3></header>
+            <div class="convergence-body">
+<div class="analytics-controls" aria-label="Convergence chart settings">
+<label>Fitness axis <select id="fitness-scale"><option value="linear">Linear</option><option value="log">Logarithmic style</option></select></label>
+<label class="gold"><input type="checkbox" data-curve="best" checked> Best</label><label class="cyan curve-dashed"><input type="checkbox" data-curve="average" checked> Average</label><label class="violet curve-dotted"><input type="checkbox" data-curve="worst" > Worst</label><label class="green curve-dashed"><input type="checkbox" data-curve="reference" > Known optimum</label>
+</div>
+<div class="analytics-plot"><p id="convergence-empty">Start or step to record fitness from iteration zero.</p>
+<canvas id="convergence-chart" tabindex="0" role="img" aria-label="Objective fitness by iteration" aria-describedby="convergence-help" hidden></canvas>
+<div id="graph-tooltip" class="graph-tooltip" hidden></div></div>
+<span id="chart-announcement" class="sr-only" role="status" aria-atomic="true"></span>
+<p id="convergence-help" class="analytics-note">Lower fitness is better. Historical best fitness can only stay the same or decrease. Hover, tap, or focus the chart and use arrow keys for recorded values. CSV and JSON retain full precision. Logarithmic style uses signed log(1 + |fitness|).</p>
+            </div>
+          </section>
+
+          <section class="panel results-panel"><header class="panel-heading"><h3>Optimization Results</h3></header><div class="analytics-body"><p id="analytics-result-state" class="analytics-note">Start or step to record a result.</p>
+<dl id="analytics-results" class="analytics-metrics"></dl><div class="analytics-controls"><button type="button" class="plot-tool" data-export="csv" disabled>History CSV</button><button type="button" class="plot-tool" data-export="json" disabled>Experiment JSON</button><button type="button" class="plot-tool" data-export="png" disabled>Chart PNG</button></div><p id="analytics-export-feedback" role="status" class="analytics-note"></p></div></section>
+
+          <section class="panel activity-panel" aria-labelledby="activity-title">
+            <header class="panel-heading"><h3 id="activity-title"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#terminal"></use></svg> Activity Log</h3></header>
+            <div class="activity-body">
+              <div class="phase-row"><span>Algorithm phase</span><span class="status-badge" id="algorithm-phase">Not started</span></div>
+              <ul class="activity-log" id="activity-log"><li>No algorithm activity.</li></ul>
+            </div>
+          </section>
+          <details class="panel preview-panel"><summary>Parameter Behavior Preview</summary><div class="preview-grid"><section data-preview="0"><h4>Loudness after acceptance</h4><code>A(k) = A₀ × αᵏ</code><div class="preview-inputs"><label class="field">Initial loudness<input type="number" name="preview00" value="1" min="0" step="any"></label><label class="field">Alpha<input type="number" name="preview01" value="0.9" min="0" max="1" step="any"></label><label class="field">Accepted updates k<input type="number" name="preview02" value="30" min="0" max="10000" step="1"></label></div><svg viewBox="0 0 300 80" role="img" aria-label="Loudness after acceptance curve"><path class="preview-axis" d="M4 4V74H296"/><path class="preview-line"/></svg><output></output><p>Only accepted improvements update loudness. The horizontal axis counts these updates.</p></section><section data-preview="1"><h4>Pulse-rate update</h4><code>r(t) = r₀ × (1 − exp(−γt))</code><div class="preview-inputs"><label class="field">Initial pulse parameter<input type="number" name="preview10" value="0.5" min="0" max="1" step="any"></label><label class="field">Gamma<input type="number" name="preview11" value="0.9" min="0" step="any"></label><label class="field">Iteration t<input type="number" name="preview12" value="30" min="0" max="10000" step="1"></label></div><svg viewBox="0 0 300 80" role="img" aria-label="Pulse-rate update curve"><path class="preview-axis" d="M4 4V74H296"/><path class="preview-line"/></svg><output></output><p>The curve gives the theoretical update at iteration t. Each bat retains its previous rate until acceptance.</p></section></div></details>
+          <details id="echo-lab" class="panel echo-lab" open>
+            <summary><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#audio-lines"></use></svg> <span>Echolocation Laboratory</span><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#chevron-down"></use></svg></summary>
+            <div class="lab-body">
+              <div class="lab-toolbar">
+                <div class="lab-modes" role="group" aria-label="Laboratory mode">
+                  <button type="button" data-lab-mode="live" aria-pressed="true">Live Algorithm Data</button>
+                  <button type="button" data-lab-mode="concept" aria-pressed="false">Concept Explorer</button>
+                </div>
+                <label id="lab-selection">Inspect <select id="lab-bat" aria-label="Laboratory bat" disabled><option value="">Select bat</option></select></label>
+              </div>
+              <p id="lab-source"></p>
+              <div id="concept-workbench" hidden>
+                <canvas id="concept-canvas" role="img" aria-label="Conceptual bat and expanding pulse rings"></canvas>
+                <div class="concept-controls">
+                  <div class="concept-slider"><label for="concept-frequency">Frequency</label><output for="concept-frequency">0.45</output><input id="concept-frequency" data-concept="frequency" type="range" min="0" max="1" step="0.01" value="0.45"></div>
+                  <div class="concept-slider"><label for="concept-loudness">Loudness</label><output for="concept-loudness">0.8</output><input id="concept-loudness" data-concept="loudness" type="range" min="0" max="1" step="0.01" value="0.8"></div>
+                  <div class="concept-slider"><label for="concept-pulseRate">Pulse emission rate</label><output for="concept-pulseRate">0.55</output><input id="concept-pulseRate" data-concept="pulseRate" type="range" min="0" max="1" step="0.01" value="0.55"></div>
+                  <div class="concept-actions"><button type="button" id="concept-play" class="plot-tool" aria-pressed="false">Pause animation</button><button type="button" id="concept-reset" class="plot-tool">Restore defaults</button></div>
+                </div>
+              </div>
+              <div class="signal-grid" id="signal-grid">
+                <article class="signal-card signal-frequency" data-signal="frequency">
+                  <header><h4>Frequency</h4><span aria-hidden="true">fᵢ</span></header>
+                  <strong class="signal-value">—</strong><p class="signal-reference"></p>
+                  <svg class="signal-scope" viewBox="0 0 240 52" preserveAspectRatio="none" aria-hidden="true"><path class="scope-axis" d="M0 26H240"/><path class="scope-trace"/></svg>
+                  <div class="scope-caption"><span>Oscillation density</span><span class="signal-relative"></span></div>
+                  
+                </article>
+                <article class="signal-card signal-loudness" data-signal="loudness">
+                  <header><h4>Loudness</h4><span aria-hidden="true">Aᵢ</span></header>
+                  <strong class="signal-value">—</strong><p class="signal-reference"></p>
+                  <svg class="signal-scope" viewBox="0 0 240 52" preserveAspectRatio="none" aria-hidden="true"><path class="scope-axis" d="M0 26H240"/><path class="scope-trace"/></svg>
+                  <div class="scope-caption"><span>Relative amplitude</span><span class="signal-relative"></span></div>
+                  <progress class="signal-level" aria-label="Loudness remaining" max="1" value="0"></progress>
+                </article>
+                <article class="signal-card signal-pulse" data-signal="pulse">
+                  <header><h4>Pulse emission rate</h4><span aria-hidden="true">rᵢ</span></header>
+                  <strong class="signal-value">—</strong><p class="signal-reference"></p>
+                  <svg class="signal-scope" viewBox="0 0 240 52" preserveAspectRatio="none" aria-hidden="true"><path class="scope-axis" d="M0 26H240"/><path class="scope-trace"/></svg>
+                  <div class="scope-caption"><span>Emission interval</span><span class="signal-relative"></span></div>
+                  
+                </article>
+              </div>
+              <div class="lab-notes">
+                <details><summary>How the parameters work</summary>
+                  <p><strong>Frequency.</strong> <code>fᵢ = f_min + (f_max − f_min) × β</code>. Each bat samples β uniformly between 0 and 1 each iteration. The engine computes <code>vᵢ(t) = vᵢ(t−1) + (xᵢ(t−1) − x_best) × fᵢ</code> from the best position at the start of the iteration. A flight crossing a bound has its outward velocity component set to zero. The waveform maps the configured range to oscillation density. These values carry no acoustic unit such as hertz.</p>
+                  <p><strong>Loudness.</strong> On acceptance, <code>Aᵢ(t+1) = α × Aᵢ(t)</code>. Alpha sets the fraction retained. A candidate must improve that bat’s fitness and pass a uniform random draw below its loudness. Mean loudness at the start of the iteration sets the scale of each local walk. The amplitude display uses normalized algorithm values without a decibel scale.</p>
+                  <p><strong>Pulse rate.</strong> On acceptance, <code>rᵢ(t+1) = rᵢ(0) × (1 − exp(−γ × t))</code>, where t is the one-based iteration just evaluated. Gamma controls how quickly the rate approaches its initial parameter. The local branch runs when <code>rand &gt; rᵢ</code>, with probability 1 − rᵢ for a continuous uniform draw. Increasing rᵢ makes that branch less likely while shortening the illustrative interval between rings.</p>
+                </details>
+                <details id="proposal-details"><summary>Exploration and exploitation</summary>
+                  <p>Exploration searches different regions. Frequency scales ordinary flight proposals through velocity. Exploitation refines promising solutions through local random walks around the previous best. Pulse rate governs the branch choice and loudness influences both local step size and acceptance.</p>
+                  <p id="diagnostic-title">Run an iteration to inspect its proposals.</p>
+                  <dl class="proposal-counts"><div><dt>Ordinary flight</dt><dd data-count="flight">—</dd></div><div><dt>Local search</dt><dd data-count="local">—</dd></div><div><dt>Accepted</dt><dd data-count="accepted">—</dd></div><div><dt>Rejected</dt><dd data-count="rejected">—</dd></div><div><dt>Best updates</dt><dd data-count="bestUpdates">—</dd></div></dl>
+                  <p>The engine updates the population best once per iteration. A strict improvement counts as one update.</p>
+                </details>
+              </div>
+            </div>
+          </details>
+          <details class="panel benchmark-panel">
+            <summary>Benchmark information</summary>
+            <div id="benchmark-info"></div>
+          </details>
+        </div>
+        <div class="analytics-grid" aria-label="Optimization analytics">
+<section class="panel distribution-panel"><header class="panel-heading"><h3>Fitness Distribution</h3></header><div class="analytics-body"><p id="distribution-empty">Start or step to see the current population.</p><canvas id="fitness-histogram" role="img" aria-label="Number of bats in each fitness interval" hidden></canvas><dl id="distribution-stats" class="analytics-metrics"></dl><details id="histogram-data" hidden><summary>Fitness intervals and counts</summary><ul id="histogram-bins"></ul></details></div></section>
+<section class="panel diagnostics-panel"><header class="panel-heading"><h3>Search Diagnostics</h3></header><div class="analytics-body"><p id="diagnostic-iteration" class="analytics-note">No iteration recorded.</p><table><thead><tr><th scope="col">Measure</th><th scope="col">Current</th><th scope="col">Total</th></tr></thead><tbody id="analytics-diagnostics"></tbody></table></div></section>
+<details class="panel evolution-panel"><summary>Parameter Evolution</summary><div class="analytics-body"><p class="analytics-note">Population averages are measured at iteration boundaries. Loudness and pulse rate change through accepted proposals and the optimizer’s update rules.</p><p id="evolution-empty">Start or step to record parameter values.</p><div id="evolution-plots" class="evolution-plots" hidden><canvas data-evolution="frequency" role="img" aria-label="Mean frequency by iteration"></canvas><canvas data-evolution="loudness" role="img" aria-label="Mean loudness by iteration"></canvas><canvas data-evolution="pulse" role="img" aria-label="Mean pulse rate by iteration"></canvas></div></div></details>
+<details class="panel analytics-history" id="history-panel">
+<summary>Fitness History <span id="history-count">0 records</span></summary>
+<div class="analytics-body"><div class="history-scroll" tabindex="0" role="region" aria-label="Iteration history"><table><caption class="sr-only">Recorded iterations, newest first</caption><thead id="history-head"></thead><tbody id="fitness-history"></tbody></table></div>
+<div class="analytics-controls history-pagination"><button type="button" id="history-older" class="plot-tool">Older</button> <span id="history-page" role="status"></span> <button type="button" id="history-newer" class="plot-tool">Newer</button> <button type="button" id="history-latest" class="plot-tool">Latest</button></div></div></details>
+</div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section learning-section" aria-labelledby="learning-title">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#workflow"></use></svg> Algorithm guide</p>
+          <h2 id="learning-title">How the Bat Algorithm works</h2>
+          <p>Follow a candidate from initialization to the best point found.</p>
+          <ul class="learning-links"><li><a href="#classroom">Demonstrations and quiz</a></li><li><a href="#nature">Biological inspiration</a></li><li><a href="#applications">Applications</a></li><li><a href="#study-resources">Glossary and FAQ</a></li></ul>
+        </div>
+        <section class="math-panel" aria-labelledby="flow-title">
+          <h3 id="flow-title">Interactive algorithm flowchart</h3>
+          <p>Select a stage to see its equation and role.</p>
+          <ol id="math-flow" aria-label="Algorithm stages"></ol>
+          <div id="flow-explanation" class="math-readout" aria-live="polite"></div>
+        </section>
+        <section class="math-panel" aria-labelledby="walk-title">
+          <h3 id="walk-title">One iteration on Sphere</h3>
+          <p>Reproducible educational example · Two bats · Bounds [−2, 2] on both axes · Scripted random draws.</p>
+          <div class="walk-grid">
+            <div>
+              <p id="walk-progress" aria-live="polite"></p>
+              <h4 id="walk-stage"></h4>
+              <p id="walk-description"></p>
+              <dl id="walk-values" class="math-values"></dl>
+            </div>
+            <figure class="walk-figure">
+              <svg viewBox="0 0 320 220" role="img" aria-labelledby="walk-plot-title">
+                <title id="walk-plot-title">Sphere example positions on an X and Y plane</title>
+                <rect x="80" y="30" width="160" height="160"></rect>
+                <path d="M60 110H270M160 199V20"></path>
+                <text x="275" y="114">X</text><text x="166" y="22">Y</text>
+                <g id="walk-points"></g>
+              </svg>
+              <figcaption id="walk-caption"></figcaption>
+            </figure>
+          </div>
+          <div class="analytics-controls">
+            <button type="button" class="plot-tool" id="walk-prev">Previous</button>
+            <button type="button" class="plot-tool" id="walk-next">Next</button>
+            <button type="button" class="plot-tool" id="walk-restart">Restart walkthrough</button>
+          </div>
+        </section>
+        <section class="math-panel" aria-labelledby="equation-title">
+          <h3 id="equation-title">Equations and worked examples</h3>
+          <div id="equation-cards" class="equation-grid"></div>
+        </section>
+        <section id="playground" class="math-panel" aria-labelledby="play-title">
+          <h3 id="play-title">Mathematical Playground</h3>
+          <p>Edit inputs to try an equation. Playground values apply only to the selected calculator.</p>
+          <label class="math-select">Equation <select id="calculator-picker"></select></label>
+          <div id="calculator-body"></div>
+        </section>
+        <details class="math-panel" id="pseudocode-panel">
+          <summary>BatSim pseudocode</summary>
+          <p>Initialization creates accepted starting states. Each iteration uses a common best and loudness snapshot. The bounded proposals and strict acceptance rule determine the next population. Stopping conditions are evaluated after recording the best.</p>
+          <p>BatSim implements a 2D variant of Yang’s method, with coordinate clamping, wall-adjusted velocities, per-bat improvement checks, and optional early stopping. <a href="https://arxiv.org/abs/1004.4170">Xin-She Yang’s original 2010 paper</a></p>
+          <button type="button" class="plot-tool" id="copy-pseudocode">Copy pseudocode</button>
+          <span id="pseudocode-status" role="status"></span>
+          <ol id="pseudocode-lines"></ol>
+        </details>
+      </div>
+    </section>
+
+    <section id="nature" class="section nature-section" aria-labelledby="nature-title">
+      <div class="container nature-layout">
+        <div class="nature-intro">
+          <div class="section-heading">
+            <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#radio"></use></svg> Nature inspiration</p>
+            <h2 id="nature-title">How bats search</h2>
+            <p>Echolocating bats emit acoustic pulses. Reflected echoes help them perceive objects and locate prey. Some species change their call characteristics and repetition rates during pursuit.</p>
+            <p>In BatSim, each virtual bat is a candidate solution. Its position vector describes a point in the search space and its velocity vector helps propose the next point. The benchmark scores solution quality. The best accepted score identifies the global best discovered so far.</p>
+            <p><a href="https://arxiv.org/abs/1004.4170">Xin-She Yang’s original Bat Algorithm paper (2010)</a></p>
+          </div>
+          <div class="nature-signal" aria-hidden="true">
+            <svg viewBox="0 0 340 100" fill="none">
+              <path d="M0 50H340" stroke="#344457" stroke-dasharray="4 5"/>
+              <path d="M0 50H28l8-8 8 15 9-25 9 36 10-44 9 55 11-67 10 75 10-66 10 53 9-40 9 30 10-22 9 14 12-6h26l10-5 8 10 9-14 9 18 9-21 8 22 10-17 8 12 9-8 9 3h52" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Outgoing pulse</span><span>Returning echo</span>
+          </div>
+        </div>
+        <dl class="nature-concepts">
+          <div><dt>Echolocation</dt><dd>Bats emit calls and listen for echoes. In the model, the objective function gives feedback about each candidate point.</dd></div>
+          <div><dt>Sound frequency</dt><dd>Frequency describes how fast sound waves oscillate. In the algorithm, frequency scales the velocity update.</dd></div>
+          <div><dt>Loudness</dt><dd>A bat can adjust the strength of its calls. The algorithm uses loudness to scale local search and influence acceptance.</dd></div>
+          <div><dt>Pulse emission rate</dt><dd>Many hunting bats call more often as they close in on prey. The model uses pulse rate to influence when local search occurs.</dd></div>
+          <div><dt>Prey detection</dt><dd>Returning echoes carry information about the environment. BatSim evaluates a mathematical objective directly, without simulating acoustic reflections.</dd></div>
+          <div><dt>Exploration and exploitation</dt><dd>Search broadly for promising regions, then sample nearby points to refine a solution.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="experiments" class="section classroom-section" aria-labelledby="experiments-title">
+      <div class="container">
+        <div class="section-heading"><h2 id="experiments-title">Experiment Comparison Lab</h2><p>Compare up to four completed runs. Compare objective values within the same benchmark and check the experimental conditions before interpreting differences.</p></div>
+        <div class="classroom-panel">
+          <div class="classroom-controls">
+            <label>Experiment name <input id="experiment-name" maxlength="60" placeholder="e.g. Sphere baseline"></label>
+            <button class="plot-tool" id="experiment-capture" type="button" disabled>Save completed experiment</button>
+            <button class="plot-tool" id="experiment-import" type="button">Import experiment JSON</button><input id="experiment-file" type="file" accept=".json,application/json" hidden>
+            <button class="plot-tool" id="experiment-clear" type="button">Clear comparison</button>
+          </div>
+          <p id="experiment-status" class="analytics-note" role="status"></p>
+          <div class="classroom-table" role="region" tabindex="0" aria-label="Completed experiment comparison"><table id="experiment-table"></table></div>
+          <div class="classroom-controls">
+            <label>Horizontal axis <select id="comparison-axis"><option value="iteration">Iteration</option><option value="evaluations">Objective evaluations</option></select></label>
+            <label id="comparison-single-label" hidden>View benchmark run <select id="comparison-single"></select></label>
+            <button class="plot-tool" id="comparison-csv" type="button">Comparison CSV</button>
+            <button class="plot-tool" id="comparison-json" type="button">Comparison JSON</button>
+          </div>
+          <p id="comparison-warnings" class="analytics-note" role="status"></p>
+          <canvas id="comparison-chart" class="classroom-chart" role="img" aria-label="Historical best fitness for comparable experiments" hidden></canvas>
+          <ul id="comparison-legend" aria-label="Convergence legend"></ul>
+        </div>
+        <details class="classroom-panel" id="repeated-panel" open>
+          <summary>Repeated Experiments</summary>
+          <p>Each repeat uses its own reproducible seed and runs independently of the simulator. Small samples describe this batch. Comparisons of algorithms need controlled experiments.</p>
+          <div class="classroom-controls">
+            <label>Configuration <select id="repeat-source"></select></label>
+            <button class="plot-tool" id="repeat-refresh" type="button">Refresh configurations</button>
+            <label>Runs <select id="repeat-count"><option>3</option><option>5</option><option>10</option></select></label>
+            <label>Base seed <input id="repeat-seed" type="number" min="0" max="4294967295" step="1" value="42"></label>
+            <button class="plot-tool" id="repeat-start" type="button">Run batch</button>
+            <button class="plot-tool" id="repeat-cancel" type="button" disabled>Cancel</button>
+            <button class="plot-tool" id="repeat-export" type="button" disabled>Download batch JSON</button>
+          </div>
+          <progress id="repeat-progress" max="3" value="0" aria-label="Completed repeated runs"></progress>
+          <p id="repeat-export-status" role="status" class="analytics-note"></p>
+          <p id="repeat-status" role="status" class="analytics-note">Budget up to 2,000,000 objective evaluations per batch.</p>
+          <div id="repeat-results" class="classroom-table"></div>
+          <dl id="repeat-summary" class="analytics-metrics"></dl>
+          <canvas class="classroom-chart" id="repeat-histogram" role="img" aria-label="Distribution of final best fitness across completed runs" hidden></canvas>
+        </details>
+      </div>
+    </section>
+
+    <section id="classroom" class="section classroom-section" aria-labelledby="classroom-title">
+      <div class="container">
+        <div class="section-heading"><h2 id="classroom-title">Classroom demonstrations</h2><p>Load a preset, then use Start or Step Forward to explore the predicted behaviour.</p></div>
+        <p id="demo-feedback" role="status" class="analytics-note"></p>
+        <div id="demo-cards" class="application-grid"></div>
+        <section class="classroom-panel" aria-labelledby="quiz-title">
+          <h3 id="quiz-title">Test Your Understanding</h3>
+          <p id="quiz-progress"></p>
+          <fieldset id="quiz-question"></fieldset>
+          <p id="quiz-feedback" role="status"></p>
+          <div class="classroom-controls"><button class="plot-tool" id="quiz-next" type="button" disabled>Next question</button><button class="plot-tool" id="quiz-retry" type="button">Retry quiz</button></div>
+          <details id="quiz-review" hidden><summary>Review incorrect answers</summary><ol></ol></details>
+        </section>
+      </div>
+    </section>
+    <section id="applications" class="section applications-section" aria-labelledby="applications-title">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#layers"></use></svg> Use cases</p>
+          <h2 id="applications-title">Where optimization applies</h2>
+          <p>Potential applications of population-based optimization. BatSim demonstrates the underlying search on three mathematical benchmarks.</p>
+        </div>
+        <div class="application-grid">
+          <article class="learning-card"><h3>Engineering design</h3><p>Size a beam or truss subject to strength limits.</p><dl class="application-detail"><dt>Decision variables</dt><dd>Cross-section and material choices.</dd><dt>Possible objective</dt><dd>Minimize mass with stress and deflection penalties.</dd><dt>Why use a population?</dt><dd>Several candidate designs can explore competing geometry or material choices.</dd></dl></article>
+          <article class="learning-card"><h3>Feature selection</h3><p>Choose a compact useful set of predictors.</p><dl class="application-detail"><dt>Decision variables</dt><dd>A binary feature mask.</dd><dt>Possible objective</dt><dd>Minimize validation loss plus a penalty per feature.</dd><dt>Why use a population?</dt><dd>A population can explore multiple subsets of interacting features.</dd></dl></article>
+          <article class="learning-card"><h3>Hyperparameter optimization</h3><p>Tune a learning model.</p><dl class="application-detail"><dt>Decision variables</dt><dd>Learning rate, tree depth, and regularization.</dd><dt>Possible objective</dt><dd>Minimize validation error under a training budget.</dd><dt>Why use a population?</dt><dd>Several candidates explore different regions of a mixed search space.</dd></dl></article>
+          <article class="learning-card"><h3>Scheduling and resource allocation</h3><p>Assign tasks to limited equipment or workers.</p><dl class="application-detail"><dt>Decision variables</dt><dd>Task order, start times, and machine assignments.</dd><dt>Possible objective</dt><dd>Minimize makespan or lateness penalties.</dd><dt>Why use a population?</dt><dd>A population can retain several feasible schedules with different trade-offs.</dd></dl></article>
+          <article class="learning-card"><h3>Power system optimization</h3><p>Plan dispatch subject to demand and operating limits.</p><dl class="application-detail"><dt>Decision variables</dt><dd>Generator levels and storage schedules.</dd><dt>Possible objective</dt><dd>Minimize fuel and shortfall costs.</dd><dt>Why use a population?</dt><dd>Several candidates can explore nonlinear cost and constraint combinations.</dd></dl></article>
+          <article class="learning-card"><h3>Robotics and path planning</h3><p>Plan a route around obstacles.</p><dl class="application-detail"><dt>Decision variables</dt><dd>Waypoints or trajectory parameters.</dd><dt>Possible objective</dt><dd>Minimize path length and penalize collisions.</dd><dt>Why use a population?</dt><dd>Candidate paths can explore distinct routes around obstacles.</dd></dl></article>
+          <article class="learning-card"><h3>Wireless sensor networks</h3><p>Place sensors or select communication routes.</p><dl class="application-detail"><dt>Decision variables</dt><dd>Node positions, transmission power, or relay assignments.</dd><dt>Possible objective</dt><dd>Minimize energy use subject to coverage and connectivity.</dd><dt>Why use a population?</dt><dd>Several layouts can explore trade-offs between coverage and lifetime.</dd></dl></article>
+          <article class="learning-card"><h3>Image processing</h3><p>Choose a segmentation or denoising configuration.</p><dl class="application-detail"><dt>Decision variables</dt><dd>Thresholds, filter strengths, or region parameters.</dd><dt>Possible objective</dt><dd>Minimize reconstruction error or a segmentation loss.</dd><dt>Why use a population?</dt><dd>Several candidate settings can explore image objectives with multiple promising regions.</dd></dl></article>
+        </div>
+      </div>
+    </section>
+
+<section id="study-resources" class="section classroom-section" aria-labelledby="resources-title">
+<div class="container"><div class="section-heading"><h2 id="resources-title">Study resources</h2></div>
+<div class="classroom-split"><article class="classroom-panel"><h3>Advantages</h3><ul><li>Derivative-free search can work with objective values alone.</li><li>A population explores several candidate regions.</li><li>The method can be applied to nonlinear objectives.</li><li>Frequency, loudness and pulse rate configure broad and local search behaviour.</li><li>The iteration uses a compact set of update equations.</li></ul></article>
+<article class="classroom-panel"><h3>Limitations</h3><ul><li>General global-optimality guarantees are unavailable.</li><li>Parameter choices and seeds affect outcomes.</li><li>Populations can converge prematurely in local basins.</li><li>Expensive objective evaluations can dominate computation.</li><li>Performance depends on the problem. Comparisons with Genetic Algorithm, Particle Swarm Optimization, or other methods require controlled evidence.</li></ul></article></div>
+<details class="classroom-panel"><summary>Glossary</summary><dl class="classroom-glossary"><div><dt>Fitness function</dt><dd>An objective that assigns a numerical score to a candidate. BatSim minimizes it.</dd></div><div><dt>Search space</dt><dd>The set of allowed decision-variable combinations.</dd></div><div><dt>Decision variable</dt><dd>A quantity the optimizer may change. BatSim uses X and Y.</dd></div><div><dt>Candidate solution</dt><dd>One proposed set of decision-variable values.</dd></div><div><dt>Global optimum</dt><dd>The best feasible objective value over the whole search space.</dd></div><div><dt>Local optimum</dt><dd>A point with no better feasible neighbor within a sufficiently small neighborhood.</dd></div><div><dt>Population</dt><dd>The collection of accepted candidate states, one per bat.</dd></div><div><dt>Iteration</dt><dd>One pass over the current population. Initialization is iteration zero.</dd></div><div><dt>Convergence</dt><dd>Progress toward stable values or points under a stated criterion.</dd></div><div><dt>Frequency</dt><dd>A sampled coefficient multiplying the position difference in the velocity update.</dd></div><div><dt>Loudness</dt><dd>A per-bat state used in the acceptance gate and the mean scale of local perturbations.</dd></div><div><dt>Pulse emission rate</dt><dd>The per-bat threshold used in the local-search decision.</dd></div><div><dt>Exploration</dt><dd>Searching broadly across possible parts of the domain.</dd></div><div><dt>Exploitation</dt><dd>Refining known promising regions, for example through local walks.</dd></div><div><dt>Random seed</dt><dd>The value that initializes a reproducible stream of pseudorandom draws.</dd></div><div><dt>Stagnation</dt><dd>A configured period without a sufficient improvement relative to a best-fitness reference.</dd></div></dl></details>
+<details class="classroom-panel"><summary>Frequently asked questions</summary><dl class="classroom-glossary">
+<div><dt>Can I reproduce a run?</dt><dd>Use the recorded seed as a fixed seed and keep the benchmark, bounds, parameters, and stopping criteria the same.</dd></div>
+<div><dt>What does a plateau mean?</dt><dd>The run recorded no improvement in that interval. Inspect the stopping criterion and the benchmark landscape for context.</dd></div>
+<div><dt>Why do the views show the same best result?</dt><dd>The 2D, 3D, and presentation views subscribe to the same simulator run.</dd></div>
+<div><dt>Which comparison axis should I use?</dt><dd>Iteration shows progress per generation. Objective evaluations also account for different populations, including their initial evaluations.</dd></div></dl></details>
+<article class="classroom-panel"><h3>Academic reference</h3><p>Xin-She Yang (2010), <a href="https://arxiv.org/abs/1004.4170">A New Metaheuristic Bat-Inspired Algorithm</a>.</p><p>BatSim uses a 2D implementation with rectangular clamping, iteration-start best and loudness snapshots, strict per-bat improvement, seeded draws, and optional target and stagnation stopping.</p></article>
+</div></section>
+    <section id="about" class="section about-section" aria-labelledby="about-title">
+      <div class="container">
+        <div class="about-panel">
+          <div class="section-heading">
+            <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#graduation-cap"></use></svg> Academic project</p>
+            <h2 id="about-title">About and References</h2>
+            <p>BatSim is a Nature Inspired Computing assignment designed to teach how the Bat Algorithm searches for good solutions. Xin-She Yang proposed the echolocation-inspired method in 2010.</p>
+          </div>
+          <div class="about-source">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="assets/lucide.svg#book-open"></use></svg></span>
+            <div><h3>Original paper</h3><a href="https://arxiv.org/abs/1004.4170">A New Metaheuristic Bat-Inspired Algorithm</a><p>Xin-She Yang · 2010</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="clear-comparison-dialog" class="confirm-dialog" aria-labelledby="clear-comparison-title" aria-describedby="clear-comparison-help">
+    <form method="dialog">
+      <h2 id="clear-comparison-title">Clear comparison?</h2>
+      <p id="clear-comparison-help">This removes saved runs from this browser’s comparison lab. Downloaded files remain available.</p>
+      <div class="classroom-controls">
+        <button type="submit" value="cancel" class="button button-secondary" autofocus>Cancel</button>
+        <button type="submit" value="clear" class="button button-danger">Clear comparison</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="presentation-expanded" aria-label="Fullscreen classroom presentation"></dialog>
+  <dialog class="expanded-simulation" id="expanded-simulation" aria-label="Expanded simulation"></dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div><a class="brand" href="#home" aria-label="BatSim home"><img src="assets/bat-mark.svg" width="36" height="36" alt=""><span>Bat<span>Sim</span></span></a><p>Nature Inspired Computing academic project</p></div>
+        <div class="footer-resource"><a href="#study-resources">Glossary and FAQ</a><a href="#about">Project and original paper</a></div>
+      </div>
+      <div class="footer-meta"><span>BatSim</span><span>Bat Algorithm · Interactive Optimization Simulator</span></div>
+    </div>
+  </footer>
+</body>
+</html>
