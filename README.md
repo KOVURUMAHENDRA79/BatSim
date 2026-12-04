@@ -77,7 +77,7 @@ Search is stochastic. A target, stagnation stop, or iteration limit does not cer
 
 ## GitHub Pages
 
-The release supports branch publishing from `main` and the repository root. A public URL will be listed here once deployment has been verified.
+Open the [live BatSim simulator](https://kovurumahendra79.github.io/BatSim/). GitHub Pages publishes the site from the root of `main`.
 
 ## Reference and credits
 
